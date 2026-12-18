@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="lt">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#15201f">
+  <title>Kalėdinis paštas</title>
+  <link rel="stylesheet" href="stilius.css">
+  <script defer src="kambarys.js"></script>
+  <script defer src="varikliukas.js"></script>
+</head>
+<body>
+  <main>
+    <section class="scene" aria-label="Kalėdinis kambarys">
+      <canvas id="room" width="640" height="360" aria-hidden="true"></canvas>
+      <h1 class="mantel-banner" aria-label="Kalėdinis paštas">
+        <span class="banner-row" aria-hidden="true">
+          <span style="--x:34.125%; --y:14.257%; --tilt:12deg">K</span>
+          <span style="--x:38.094%; --y:15.341%; --tilt:11deg">A</span>
+          <span style="--x:42.062%; --y:16.202%; --tilt:8deg">L</span>
+          <span style="--x:46.031%; --y:16.754%; --tilt:2deg">Ė</span>
+          <span style="--x:50.000%; --y:16.944%; --tilt:-2deg">D</span>
+          <span style="--x:53.969%; --y:16.754%; --tilt:-5deg">I</span>
+          <span style="--x:57.938%; --y:16.202%; --tilt:-9deg">N</span>
+          <span style="--x:61.906%; --y:15.341%; --tilt:-11deg">I</span>
+          <span style="--x:65.875%; --y:14.257%; --tilt:-14deg">S</span>
+        </span>
+        <span class="banner-row" aria-hidden="true">
+          <span style="--x:38.393%; --y:23.391%; --tilt:15deg">P</span>
+          <span style="--x:43.036%; --y:24.551%; --tilt:9deg">A</span>
+          <span style="--x:47.679%; --y:25.194%; --tilt:3deg">Š</span>
+          <span style="--x:52.321%; --y:25.194%; --tilt:-4deg">T</span>
+          <span style="--x:56.964%; --y:24.551%; --tilt:-9deg">A</span>
+          <span style="--x:61.607%; --y:23.391%; --tilt:-15deg">S</span>
+        </span>
+      </h1>
+      <div id="room-interactions">
+        <button class="room-object" id="compose" type="button" aria-label="Rašyti laišką" title="Rašyti laišką"></button>
+        <button class="room-object" id="settings" type="button" aria-label="Nustatymai" title="Nustatymai"></button>
+        <button class="room-object scene-item" id="scene-paper" type="button" aria-label="Popierius" title="Tempk popierių"></button>
+        <button class="room-object scene-item" id="scene-wood" type="button" aria-label="Malkos" title="Tempk malkas"></button>
+        <button class="room-object scene-item" id="scene-match" type="button" aria-label="Atidaryti degtukų dėžutę" title="Degtukų dėžutė" aria-haspopup="dialog"></button>
+        <button class="room-object hearth-target" id="hearth" type="button" aria-label="Židinys"></button>
+        <div id="stockings" class="stockings" aria-label="Kojinės ant židinio"></div>
+        <button class="room-object stocking-page" id="previous-stockings" type="button" aria-label="Ankstesnės kojinės" title="Ankstesnės kojinės" hidden>‹</button>
+        <button class="room-object stocking-page" id="next-stockings" type="button" aria-label="Kitos kojinės" title="Kitos kojinės" hidden>›</button>
+      </div>
+      <div id="matchbox" class="matchbox-view" role="dialog" aria-modal="true" aria-labelledby="matchbox-title" hidden>
+        <div class="matchbox-sleeve" aria-hidden="true"></div>
+        <div class="matchbox-tray" aria-hidden="true"></div>
+        <h2 id="matchbox-title" class="sr-only">Degtukų dėžutė</h2>
+        <button class="room-object scene-item match-from-box" id="box-match" type="button" aria-label="Paimti degtuką" title="Tempk degtuką"></button>
+        <button class="room-object strike-target" id="strike" type="button" aria-label="Perbraukti degtuką per briauną" disabled></button>
+        <p id="strike-count" class="strike-count" role="status">Brauk per briauną pirmyn ir atgal</p>
+        <button class="room-object matchbox-close" id="close-matchbox" type="button" aria-label="Uždaryti degtukų dėžutę">×</button>
+      </div>
+      <span class="sr-only" id="fire-state">Židinys užgesęs</span>
+      <p id="notice" class="notice" role="status"></p>
+      <p id="storage-warning" class="warning" role="alert" hidden>Naršyklė neleidžia išsaugoti laiškų ir nustatymų. Jie išliks, iki kol užversi arba perkrausi puslapį.</p>
+    </section>
+  </main>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-shell">
+      <header class="dialog-heading">
+        <h2 id="dialog-title"></h2>
+        <button class="button close" id="close" type="button" aria-label="Uždaryti">×</button>
+      </header>
+      <div id="dialog-content"></div>
+    </div>
+  </dialog>
+
+  <template id="settings-template">
+    <label class="setting">
+      <span><strong>Palaikyti ugnį</strong><small>Įjungus užkurtas židinys neužges.</small></span>
+      <input id="keep-fire" type="checkbox" role="switch">
+    </label>
+  </template>
+
+  <template id="compose-template">
+    <form id="letter-form">
+      <div class="letter-paper">
+        <label>Kam <input name="recipient" maxlength="40" placeholder="Gavėjo vardas"></label>
+        <label>Nuo <input name="sender" maxlength="40" placeholder="Tavo vardas (nebūtina)"></label>
+        <label>Palinkėjimas <textarea name="message" rows="5" maxlength="1500" placeholder="Linkiu tau…"></textarea></label>
+      </div>
+      <p class="form-feedback" role="status"></p>
+      <div class="dialog-actions">
+        <button class="button danger" id="burn-draft" type="button">Mesti į ugnį</button>
+        <button class="button primary" type="submit">Įdėti į kojinę</button>
+      </div>
+    </form>
+  </template>
+</body>
+</html>
